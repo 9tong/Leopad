@@ -24,9 +24,10 @@ struct RootView: View {
     var body: some View {
         let searching = !model.query.isEmpty, folder = model.openFolder != nil
         ZStack(alignment: .topLeading) {
+            // Fades out fully behind an open folder. Kept faint and blurred there, it was blurred again for every
+            // frame the folder's icons jiggled, which made them stutter.
             Pager(model: model)
-                .opacity(searching ? 0 : folder ? 0.25 : 1)
-                .blur(radius: folder ? 14 : 0)
+                .opacity(searching || folder ? 0 : 1)
                 .scaleEffect(folder ? 0.96 : 1)
                 .animation(.easeOut(duration: 0.18), value: searching)
 
@@ -106,6 +107,18 @@ struct Chrome: View {
                         .buttonStyle(FilledCapsule(tint: .accentColor))
                         .transition(.opacity)
                 }
+                if model.category == .all, model.query.isEmpty {
+                    let undo = model.canUndoTidy, name = undo ? L("撤销整理", "Undo tidy up") : L("整理：把后面的图标往前补满空位", "Tidy up: move later icons forward to fill the gaps")
+                    Button { undo ? model.undoTidy() : model.tidyUp() } label: {
+                        Image(systemName: undo ? "arrow.uturn.backward" : "square.grid.3x3.topleft.filled").font(.system(size: 15))
+                            .opacity(undo || model.canTidy ? 1 : 0.4).frame(width: 38, height: 38).contentShape(.circle)
+                    }
+                    .buttonStyle(.plain)
+                    .glassEffect(glass.interactive(), in: .circle)
+                    .disabled(!undo && !model.canTidy)
+                    .accessibilityLabel(name)
+                    .help(name)
+                }
                 Button { withAnimation(.spring(duration: 0.28, bounce: 0.1)) { model.showLook.toggle() } } label: { Image(systemName: "slider.horizontal.3").font(.system(size: 15)).frame(width: 38, height: 38).contentShape(.circle) }
                     .buttonStyle(.plain)
                     .glassEffect(glass.interactive(), in: .circle)
@@ -172,7 +185,7 @@ struct Pager: View {
         let pages = model.pages
         ZStack(alignment: .topLeading) {
             ForEach(pages.indices, id: \.self) { p in
-                PageView(model: model, items: pages[p], grid: model.grid, active: abs(p - model.page) <= 1)
+                PageView(model: model, items: pages[p], grid: model.grid, active: abs(p - model.page) <= 1 && model.openFolder == nil)
                     .modifier(PageOffset(model: model, index: p))
                     .accessibilityHidden(p != model.page || model.openFolder != nil || !model.query.isEmpty)
             }
@@ -234,9 +247,9 @@ struct IconCell: View {
                 if jiggling {
                     let phase = Double(abs(item.id.hashValue % 100)) / 100 * 2 * .pi
                     TimelineView(.animation) { t in
-                        icon.rotationEffect(.degrees(sin(t.date.timeIntervalSinceReferenceDate * 2 * .pi * 3.4 + phase) * 1.8))
+                        icon(flat: true).rotationEffect(.degrees(sin(t.date.timeIntervalSinceReferenceDate * 2 * .pi * 3.4 + phase) * 1.8))
                     }
-                } else { icon }
+                } else { icon(flat: false) }
             }
             .frame(width: size, height: size)
             .background {
@@ -264,8 +277,8 @@ struct IconCell: View {
         .accessibilityAction(named: L("移到废纸篓", "Move to Trash")) { if model.canDelete(item) { model.confirmDelete = item.id } }
     }
 
-    private var icon: some View {
-        ItemIcon(model: model, item: item, size: size)
+    private func icon(flat: Bool) -> some View {
+        ItemIcon(model: model, item: item, size: size, flat: flat)
             .overlay(alignment: .topLeading) {
                 if model.editing, model.canDelete(item) {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .bold))
@@ -283,24 +296,31 @@ struct ItemIcon: View {
     let model: Model
     let item: LaunchItem
     let size: CGFloat
+    /// Draws a folder as one picture, so that it turns exactly as an app icon does.
+    var flat = false
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
         switch item {
         case .app(let p): AppIcon(image: model.apps[p]?.icon, size: size)
         case .folder(let f):
-            let tile = size * 0.82, pad = tile * 0.11, gap = tile * 0.05, mini = (tile - pad * 2 - gap * 2) / 3
-            VStack(alignment: .leading, spacing: gap) {
-                ForEach(0..<3, id: \.self) { r in
-                    HStack(spacing: gap) {
-                        ForEach(0..<3, id: \.self) { c in
-                            AppIcon(image: f.apps[safe: r * 3 + c].flatMap { model.apps[$0]?.icon }, size: mini)
+            let m = FolderTile(size: size)
+            if flat, let image = FolderImage.image(f.apps.prefix(9).map { model.apps[$0] }, size: size, scale: max(scale, 1)) {
+                AppIcon(image: image, size: size)
+            } else {
+                VStack(alignment: .leading, spacing: m.gap) {
+                    ForEach(0..<3, id: \.self) { r in
+                        HStack(spacing: m.gap) {
+                            ForEach(0..<3, id: \.self) { c in
+                                AppIcon(image: f.apps[safe: r * 3 + c].flatMap { model.apps[$0]?.icon }, size: m.mini)
+                            }
                         }
                     }
                 }
+                .frame(width: m.tile, height: m.tile)
+                .background { Color.clear.glassEffect(glass, in: .rect(cornerRadius: m.radius)) }
+                .frame(width: size, height: size)
             }
-            .frame(width: tile, height: tile)
-            .background { Color.clear.glassEffect(glass, in: .rect(cornerRadius: tile * 0.25)) }
-            .frame(width: size, height: size)
         }
     }
 }

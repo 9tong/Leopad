@@ -16,6 +16,7 @@
 		28C68B8A4858F06208F89422 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = E594E384CC9EE718B5770F69 /* Layout.swift */; };
 		3F7A75C8F1087B3CCF6867DF /* SelfTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0D6A735C6C0A4549EF8D26 /* SelfTest.swift */; };
 		40F170AAB7C140FF3463092B /* Triggers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E18A227F348D653A32F27D /* Triggers.swift */; };
+		4985D14A9B953A02A1C9C34A /* FolderImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E925E06132D08C52E6C60D6 /* FolderImage.swift */; };
 		4EDB7819EF71415F6056837F /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 332B21757164E786DD9CC775 /* Views.swift */; };
 		5EFD91615A508F5F435A67AB /* Label.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091F60BFAB989A6C017C6FAF /* Label.swift */; };
 		67D260EFB4B0A4105865E1EB /* PinchRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C16F10836C59FA5D6197504 /* PinchRecognizer.swift */; };
@@ -42,6 +43,7 @@
 		0C16F10836C59FA5D6197504 /* PinchRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinchRecognizer.swift; sourceTree = "<group>"; };
 		16A88D234C6B837D30A14A48 /* Leopad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Leopad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		18EDB5D3CE8F78A3C006CA50 /* Pointer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pointer.swift; sourceTree = "<group>"; };
+		2E925E06132D08C52E6C60D6 /* FolderImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderImage.swift; sourceTree = "<group>"; };
 		332B21757164E786DD9CC775 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
 		3E3838BF0C2D1322D4D90D0D /* ShowDesktopPause.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowDesktopPause.swift; sourceTree = "<group>"; };
 		417D4898A66F3B9FBAA09E75 /* LeopadTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LeopadTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -68,6 +70,7 @@
 				5C746DEE79A3271FDF8D1B84 /* AppScanner.swift */,
 				02EE3152F2AC1FF94668F751 /* Assets.xcassets */,
 				9EAA3BDFF03E0ECBCACE5E5D /* Background.swift */,
+				2E925E06132D08C52E6C60D6 /* FolderImage.swift */,
 				B2CFA6240A6A9873C0FB8B91 /* GridMetrics.swift */,
 				091F60BFAB989A6C017C6FAF /* Label.swift */,
 				E594E384CC9EE718B5770F69 /* Layout.swift */,
@@ -220,6 +223,7 @@
 			files = (
 				0185527F1C94A826BC5250AD /* AppScanner.swift in Sources */,
 				1BA8C1B63953C2C3D2DFC1A8 /* Background.swift in Sources */,
+				4985D14A9B953A02A1C9C34A /* FolderImage.swift in Sources */,
 				1D17AB5DEE799F32CFEBDD71 /* GridMetrics.swift in Sources */,
 				5EFD91615A508F5F435A67AB /* Label.swift in Sources */,
 				28C68B8A4858F06208F89422 /* Layout.swift in Sources */,

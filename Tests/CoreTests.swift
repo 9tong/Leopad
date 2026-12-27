@@ -44,6 +44,16 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(l.allApps, ["a0", "a1", "a2", "a3", "new"])
     }
 
+    func testTidyFillsGapsInOrder() {
+        let f = LaunchItem.folder(Folder(id: "F", name: "x", apps: ["p", "q"]))
+        var l = Layout(capacity: 3)
+        l.pages = [[.app("a")], [.app("b"), f], [], [.app("c"), .app("d")]]
+        let t = l.tidied()
+        XCTAssertEqual(t.pages, [[.app("a"), .app("b"), f], [.app("c"), .app("d")]])
+        XCTAssertEqual(t.tidied(), t)
+        XCTAssertEqual(Layout(capacity: 3).tidied().pages, [[]])
+    }
+
     func testCapacityChangeKeepsOrder() {
         var l = layout(7, cap: 3)
         l.setCapacity(5)

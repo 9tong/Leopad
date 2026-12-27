@@ -222,6 +222,8 @@ final class PointerView: NSView {
                 add(model.editing ? L("完成编辑", "Done Editing") : L("编辑图标", "Edit Icons"), "square.grid.3x3") {
                     model.editing ? model.endEditing() : (model.editing = true)
                 }
+                if model.canUndoTidy { add(L("撤销整理", "Undo Tidy Up"), "arrow.uturn.backward") { model.undoTidy() } }
+                else if model.canTidy { add(L("整理页面", "Tidy Up Pages"), "square.grid.3x3.topleft.filled") { model.tidyUp() } }
                 add(L("设置…", "Settings…"), "gearshape") { model.openSettings() }
             }
         }

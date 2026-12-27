@@ -253,6 +253,32 @@ final class Model {
         save()
     }
 
+    // MARK: Tidy up
+
+    @ObservationIgnored private var tidy: (before: Layout, after: Layout)?
+    var canTidy: Bool { category == .all && layout.tidied().pages != layout.pages }
+    /// Offered until the arrangement changes in another way or Leopad closes.
+    var canUndoTidy: Bool { category == .all && tidy?.after.pages == layout.pages }
+
+    func tidyUp() {
+        guard drag == nil, canTidy else { return }
+        let before = layout
+        tidy = (before, before.tidied())
+        apply(before.tidied())
+    }
+
+    func undoTidy() {
+        guard drag == nil, canUndoTidy, let old = tidy?.before else { return }
+        tidy = nil
+        apply(old)
+    }
+
+    private func apply(_ l: Layout) {
+        withAnimation(.spring(duration: 0.45, bounce: 0.1)) { layout = l; clampPages() }
+        selection = nil
+        save()
+    }
+
     func endEditing() { editing = false; layout.dropEmptyPages(); clampPages(); save() }
 
     func reveal(_ path: String) {
@@ -298,7 +324,7 @@ final class Model {
         if drag != nil { drop() }
         query = ""; openFolder = nil; editing = false; selection = nil; confirmDelete = nil; notice = nil
         pressed = nil; swipe = 0; folderSwipe = 0
-        showLook = false
+        showLook = false; tidy = nil
         if category != home { category = home }
         layout.dropEmptyPages(); clampPages()
     }

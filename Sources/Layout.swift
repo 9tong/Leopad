@@ -126,6 +126,13 @@ struct Layout: Codable, Equatable {
         if pages.isEmpty { pages = [[]] }
     }
 
+    /// Closes the gaps: later items move forward to fill earlier pages. Order and folders stay as they are.
+    func tidied() -> Layout {
+        var copy = self
+        copy.repaginate(Array(pages.joined()))
+        return copy
+    }
+
     mutating func setCapacity(_ new: Int) {
         guard new != capacity, new > 0 else { return }
         capacity = new
