@@ -1,0 +1,49 @@
+name: Leopad
+options:
+  bundleIdPrefix: app.leopad
+  deploymentTarget: { macOS: "26.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_HARDENED_RUNTIME: NO
+targets:
+  Leopad:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.leopad.Leopad
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Support/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: Leopad
+        LSApplicationCategoryType: public.app-category.utilities
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes:
+          - CFBundleURLName: app.leopad.url
+            CFBundleURLSchemes: [leopad]
+  LeopadTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+      - Sources/Layout.swift
+      - Sources/Matching.swift
+      - Sources/PinchRecognizer.swift
+      - Sources/GridMetrics.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.leopad.Tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Leopad:
+    build: { targets: { Leopad: all, LeopadTests: [test] } }
+    test: { targets: [LeopadTests] }
