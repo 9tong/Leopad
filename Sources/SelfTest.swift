@@ -238,6 +238,21 @@ final class SelfTest {
             await wait(0.25)
         }
         check("really on screen in every cycle", missing == 0, "missing \(missing), rebuilds \(overlay.rebuilds)")
+        // A pinch while the desktop is shown belongs to macOS; the next one opens Leopad.
+        typealias Send = @convention(c) (CFString, Int32) -> Void
+        if let f = dlsym(dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_NOW), "CoreDockSendNotification") {
+            func toggleDesktop() { unsafeBitCast(f, to: Send.self)("com.apple.showdesktop.awake" as CFString, 0) }
+            func pinch() async {
+                for g in [0.1, 0.1, 0.095, 0.085, 0.075, 0.07] { TrackpadPinch.shared.fakeFingers(5, gap: g); await wait(0.02) }
+                TrackpadPinch.shared.fakeFingers(0); await wait(0.5)
+            }
+            check("desktop not shown", !TrackpadPinch.desktopShown)
+            toggleDesktop(); await wait(0.8); check("desktop shown is detected", TrackpadPinch.desktopShown)
+            await pinch(); check("pinch on shown desktop leaves Leopad closed", !panel.isVisible)
+            toggleDesktop(); await wait(0.8); check("desktop left is detected", !TrackpadPinch.desktopShown)
+            await pinch(); check("next pinch opens Leopad", overlay.isOnScreen)
+            overlay.hide(); await wait(0.6)
+        }
         // The Show Desktop pause, against a stand-in for the system setting.
         let pause = ShowDesktopPause.shared
         var system = true, writes: [Bool] = [], down = 0

@@ -76,7 +76,8 @@ final class HotCornerWatcher {
 /// and only this trigger is lost. An App Store build would have to remove this class.
 final class TrackpadPinch {
     static let shared = TrackpadPinch()
-    var action: (PinchRecognizer.Event) -> Void = { _ in }
+    /// The flag tells whether the desktop was being shown when the fingers came down.
+    var action: (PinchRecognizer.Event, Bool) -> Void = { _, _ in }
     private(set) var available = false
 
     private typealias Callback = @convention(c) (UnsafeMutableRawPointer?, UnsafeRawPointer?, Int32, Double, Int32) -> Int32
@@ -113,6 +114,7 @@ final class TrackpadPinch {
 
     private var threeOrMore = -1.0
     private var down = 0
+    private var onDesktop = false
     /// Fingers on the trackpad right now.
     var fingers: Int { lock.lock(); defer { lock.unlock() }; return down }
     /// Three or more fingers are down, or were a moment ago. With "three finger drag" on, macOS turns them into mouse drags.
@@ -121,7 +123,7 @@ final class TrackpadPinch {
         return ProcessInfo.processInfo.systemUptime - threeOrMore < 0.12
     }
     #if DEBUG
-    func fakeFingers(_ n: Int) { handle((0..<n).map { CGPoint(x: 0.3 + Double($0) * 0.1, y: 0.5) }) }
+    func fakeFingers(_ n: Int, gap: Double = 0.1) { handle((0..<n).map { CGPoint(x: 0.5 + (Double($0) - Double(n - 1) / 2) * gap, y: 0.5) }) }
     #endif
 
     private func handle(_ points: [CGPoint]) {
@@ -130,11 +132,15 @@ final class TrackpadPinch {
         if points.count >= 3 { threeOrMore = ProcessInfo.processInfo.systemUptime }
         let last = recognizer
         let event = recognizer.feed(points)
+        let began = last.maxFingers == 0 && recognizer.maxFingers > 0
         lock.unlock()
+        // Read before the fingers move: macOS leaves Show Desktop during the same pinch.
+        if began { onDesktop = Self.desktopShown }
+        let desktop = onDesktop
         if points.count <= 1, last.maxFingers > 0 {
             log.notice("touch: \(last.maxFingers) fingers, ratio \(last.minRatio, format: .fixed(precision: 2))...\(last.maxRatio, format: .fixed(precision: 2)), travel \(last.maxTravel, format: .fixed(precision: 2))")
         }
-        if let event { DispatchQueue.main.async { self.action(event) } }
+        if let event { DispatchQueue.main.async { self.action(event, desktop) } }
     }
 
     func start() {
@@ -164,6 +170,18 @@ final class TrackpadPinch {
 
     private static func pointers(_ list: CFArray) -> [UnsafeMutableRawPointer] {
         (0..<CFArrayGetCount(list)).compactMap { CFArrayGetValueAtIndex(list, $0).map(UnsafeMutableRawPointer.init(mutating:)) }
+    }
+
+    /// Whether Show Desktop is active, however it was started. macOS covers the screen with a WindowManager window
+    /// on layer 18 for exactly that long; Mission Control uses other layers. Seen on macOS 27.2. If an update
+    /// changes it, this stays false and a pinch simply opens Leopad.
+    static var desktopShown: Bool {
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return list.contains {
+            guard $0[kCGWindowLayer as String] as? Int == 18, $0[kCGWindowOwnerName as String] as? String == "WindowManager",
+                  let b = $0[kCGWindowBounds as String] as? [String: Any], let w = b["Width"] as? Double, let h = b["Height"] as? Double else { return false }
+            return w >= 800 && h >= 500
+        }
     }
 
     /// Whether macOS itself still opens Apps on the pinch. If so, "auto" stays out of the way.

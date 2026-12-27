@@ -23,11 +23,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         scanner.start()
         hotKeys.action = { [weak self] in self?.overlay.toggle() }
         corner.action = { [weak self] in self?.overlay.toggle() }
-        TrackpadPinch.shared.action = { [weak self] e in
+        TrackpadPinch.shared.action = { [weak self] e, onDesktop in
             guard let self else { return }
             let mode = Settings.shared.pinch
-            Logger(subsystem: "app.leopad.Leopad", category: "pinch").notice("\(String(describing: e), privacy: .public), mode \(mode.rawValue, privacy: .public), system gesture \(TrackpadPinch.systemPinchEnabled)")
+            Logger(subsystem: "app.leopad.Leopad", category: "pinch").notice("\(String(describing: e), privacy: .public), mode \(mode.rawValue, privacy: .public), system gesture \(TrackpadPinch.systemPinchEnabled), desktop shown \(onDesktop)")
             guard mode == .always || (mode == .auto && !TrackpadPinch.systemPinchEnabled) else { return }
+            // This pinch only brings the windows back, if macOS is set to do that.
+            if e == .pinchIn, onDesktop, ShowDesktopPause.shared.read() { return }
             e == .pinchIn ? self.overlay.show() : self.overlay.hide()
         }
         _ = applyTriggers()
