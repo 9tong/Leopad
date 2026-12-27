@@ -1,53 +1,67 @@
+<p align="center"><img src="docs/hero.jpg" alt="Concept art: five blades of coloured glass fanning out over a grid of blank white app tiles" width="100%"></p>
+
 # Leopad
 
-全屏启动台，适用于 macOS 26 及以上版本（在 macOS 27.2 上开发和测试），界面使用系统的 Liquid Glass。
+[简体中文](README.zh-CN.md)
 
-当前版本：0.1.0。目前只提供源代码，需要自己构建。
+A full-screen app launcher for macOS, in the spirit of the classic Launchpad. Pinch to open it, swipe through your apps, type to search, spread to close. The interface is built with the system's Liquid Glass.
 
-## 构建
+Requires macOS 26 or later; developed and tested on macOS 27.2. Leopad is currently distributed as source only, so you need Xcode to build it.
 
-用 Xcode 打开 `Leopad.xcodeproj` 运行，或者：
+## Features
+
+- **Pages and folders.** Drag to rearrange, drop one app on another to make a folder.
+- **Trackpad gestures.** Pinch with four or five fingers to open, spread to close, swipe with two to turn pages.
+- **Search as you type.** Apps (including pinyin and initials for Chinese names), files, calculations and the web.
+- **Delete in place.** Hold an icon until it jiggles, then click ✕. The app goes to the Trash.
+- **All and Recents.** Every app, or the ones you used last.
+- **Your look.** Desktop or photo background, with adjustable blur, darkening and glass.
+
+The interface is in English or Simplified Chinese, following your system language by default.
+
+## Build
+
+Open `Leopad.xcodeproj` in Xcode and run it, or:
 
 ```bash
 xcodebuild -project Leopad.xcodeproj -scheme Leopad -configuration Release -derivedDataPath build build
 ```
 
-工程文件由 `project.yml` 生成，增删源文件后运行 `xcodegen`。
+The app is then at `build/Build/Products/Release/Leopad.app`. The project file is generated from `project.yml`; run `xcodegen` after adding or removing source files.
 
-## 操作
+## Controls
 
-| 操作 | 方式 |
+| Action | How |
 | --- | --- |
-| 打开或关闭 | ⌃⌥L（可改）、点击 App 或程序坞图标、触发角、四指或五指捏合、`leopad://toggle` |
-| 翻页 | 双指左右滑动、鼠标拖动或滚轮、⌘← ⌘→、Page Up / Page Down、⌘1 到 ⌘9、点击圆点 |
-| 选择和打开 | 方向键，回车；⌘回车在访达中显示 |
-| 搜索 | 直接打字：App（支持拼音和首字母）、文件、计算、网页 |
-| 整理 | 拖动排序，拖到屏幕边缘换页，叠放成文件夹，点文件夹标题改名 |
-| 删除 | 长按图标或按住 ⌥ 进入抖动，点 ✕ 并确认，App 移到废纸篓 |
-| 分类 | “全部”和“最近使用”两个标签 |
-| 外观 | 右上角的按钮：桌面或照片背景、模糊、变暗、玻璃样式和染色 |
-| 关闭 | Esc、点击空白处、张开手指（双指，或四指五指） |
+| Open or close | ⌃⌥L (configurable), the app or its Dock icon, a hot corner, a four or five finger pinch, `leopad://toggle` |
+| Turn pages | Two-finger swipe, mouse drag or wheel, ⌘← ⌘→, Page Up / Page Down, ⌘1 to ⌘9, the page dots |
+| Select and open | Arrow keys, then Return; ⌘Return shows the app in Finder |
+| Search | Just start typing |
+| Organise | Drag to reorder, drag to the screen edge to change page, stack apps to make a folder, click a folder's title to rename it |
+| Delete | Hold an icon, or hold ⌥, then click ✕ and confirm |
+| Change the look | The buttons at the top right |
+| Close | Esc, click an empty area, or spread two, four or five fingers |
 
-## 限制
+## Good to know
 
-- **全局捏合手势**：macOS 没有公开的全局触控板手势接口，这里读取私有框架 MultitouchSupport（`Sources/Triggers.swift` 的 `TrackpadPinch`）。系统更新可能让它失效，上架 App Store 也需要移除它。使用前请先关闭系统“触控板 › 更多手势”里打开 App 的捏合手势。
-- **“显示桌面”手势**：系统会在同一个张开手势上显示桌面。设置里可以打开“打开 Leopad 时暂停‘显示桌面’手势”（默认关闭），Leopad 会在打开期间通过未公开的 Dock 接口临时关闭系统的这个手势，关闭后恢复（`Sources/ShowDesktopPause.swift`）。如果 Leopad 意外退出，重新打开一次即可恢复。
-- **背景模糊**使用未公开的窗口服务接口。
-- **系统 Spotlight**：没有接口可以嵌入系统的 Spotlight 界面。文件搜索查询的是同一个索引；如果这台 Mac 关闭了索引，只能按文件名搜索。
-- **系统 App** 不能删除。
+- **The pinch gesture** has no public system-wide API. Leopad reads the trackpad through the private MultitouchSupport framework (`TrackpadPinch` in `Sources/Triggers.swift`), so a macOS update could break it, and an App Store build would have to leave it out. Turn off the system's own pinch for opening Apps first, under Trackpad › More Gestures.
+- **Show Desktop** uses the same spread gesture that closes Leopad. The setting "Pause the Show Desktop gesture while Leopad is open" (off by default) turns the system gesture off through an undocumented Dock call and restores it when Leopad closes. If Leopad ever quits unexpectedly, open it once more to restore the gesture.
+- **Background blur** uses an undocumented window server call.
+- **Spotlight** cannot be embedded in other apps. File search queries the same index; if indexing is off on your Mac, only file names are searched.
+- **System apps** cannot be deleted.
 
-## 代码
+## Code
 
-- `Layout.swift`：页面和文件夹的数据，纯值类型，有单元测试
-- `Model.swift`：界面状态、搜索、删除
-- `Pointer.swift`：点击、长按、拖拽；`Overlay.swift`：全屏窗口、键盘、滑动
-- `Triggers.swift`：快捷键、触发角、捏合；`AppScanner.swift`：扫描 App 和文件搜索
-- `Views.swift`、`SettingsView.swift`、`Background.swift`：界面
-- `Label.swift`：预先画好的 App 名称，避免实时阴影拖慢翻页
-- `SelfTest.swift`：仅 Debug，设置 `LEOPAD_SELFTEST=<输出目录>` 后自动操作真实窗口并检查结果
+- `Layout.swift`: pages and folders as plain value types, with unit tests
+- `Model.swift`: interface state, search and deletion
+- `Overlay.swift`: the full-screen window, keyboard and swipes; `Pointer.swift`: clicks, long presses and drags
+- `Triggers.swift`: shortcut, hot corner and pinch; `AppScanner.swift`: finding apps and files
+- `Views.swift`, `SettingsView.swift`, `Background.swift`: the interface
+- `Label.swift`: app names drawn ahead of time, because live shadows slow down paging
+- `SelfTest.swift`: debug builds only; set `LEOPAD_SELFTEST=<output folder>` to drive the real window and check the results
 
-布局保存在 `~/Library/Application Support/Leopad/layout.json`。
+The layout is stored in `~/Library/Application Support/Leopad/layout.json`.
 
-## 许可证
+## License
 
 [MIT](LICENSE)
