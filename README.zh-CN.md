@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.jpg" alt="五片彩色玻璃扇叶展开，浮在一片白色空白 App 图标上方" width="100%"></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero.jpg"><img src="docs/hero.webp" alt="五片彩色玻璃扇叶展开，浮在一片白色空白 App 图标上方" width="100%"></picture></p>
 
 # Leopad
 

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/hero.jpg" alt="Concept art: five blades of coloured glass fanning out over a grid of blank white app tiles" width="100%"></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero.jpg"><img src="docs/hero.webp" alt="Concept art: five blades of coloured glass fanning out over a grid of blank white app tiles" width="100%"></picture></p>
 
 # Leopad
 
