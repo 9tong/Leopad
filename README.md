@@ -47,3 +47,7 @@ xcodebuild -project Leopad.xcodeproj -scheme Leopad -configuration Release -deri
 - `SelfTest.swift`：仅 Debug，设置 `LEOPAD_SELFTEST=<输出目录>` 后自动操作真实窗口并检查结果
 
 布局保存在 `~/Library/Application Support/Leopad/layout.json`。
+
+## 许可证
+
+[MIT](LICENSE)
