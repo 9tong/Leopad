@@ -44,9 +44,9 @@ struct RootView: View {
 
             if model.showLook {
                 LookPanel(model: model)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, model.topInset + 62).padding(.trailing, 28)
-                    .transition(.scale(scale: 0.92, anchor: .topTrailing).combined(with: .opacity))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, model.topInset + 74).offset(x: Chrome.lookButton)
+                    .transition(.scale(scale: 0.92, anchor: .top).combined(with: .opacity))
             }
 
             if let d = model.drag { FloatingIcon(model: model, drag: d) }
@@ -64,79 +64,89 @@ struct RootView: View {
 
 // MARK: Search field, categories, page dots
 
+/// One row on top: tabs, search, buttons. The search field stays in the middle of the screen whatever is shown beside it.
 struct Chrome: View {
     @Bindable var model: Model
     @FocusState private var focused: Bool
     @Namespace private var ns
     private let settings = Settings.shared
+    static let fieldWidth: CGFloat = 340, gap: CGFloat = 12
+    /// Middle of the background button, measured from the middle of the screen.
+    static let lookButton = fieldWidth / 2 + gap + 20
 
     var body: some View {
-        VStack(spacing: 14) {
-            GlassEffectContainer(spacing: 16) {
-                VStack(spacing: 14) {
-                    HStack(spacing: 9) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium)).opacity(0.8)
-                        TextField("", text: $model.query, prompt: Text(L("搜索 App、文件、网页或计算", "Search apps, files, web, or calculate")).foregroundStyle(.white.opacity(0.75)))
-                            .accessibilityLabel(L("搜索", "Search"))
-                            .textFieldStyle(.plain)
-                            .font(.system(size: 16))
-                            .focused($focused)
-                        if !model.query.isEmpty {
-                            Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill").opacity(0.7) }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(L("清除", "Clear"))
-                        }
-                    }
-                    .padding(.horizontal, 15)
-                    .frame(width: 340, height: 40)
-                    .glassEffect(glass.interactive(), in: .capsule)
-
-                    if settings.showCategories, model.query.isEmpty { categories }
+        VStack(spacing: 0) {
+            GlassEffectContainer(spacing: 4) {
+                HStack(spacing: Self.gap) {
+                    HStack { if settings.showCategories, model.query.isEmpty { categories } }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    field
+                    buttons.frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             Spacer()
-            if model.query.isEmpty { dots }
+            if model.query.isEmpty { PageDots(model: model) }
         }
         .padding(.top, model.topInset + 22)
-        .padding(.bottom, 34)
+        .padding(.bottom, 28)
         .frame(maxWidth: .infinity)
-        .overlay(alignment: .topTrailing) {
-            HStack(spacing: 12) {
-                if model.editing {
-                    Button { model.endEditing() } label: { Text(L("完成", "Done")).fontWeight(.semibold).frame(height: 26) }
-                        .buttonStyle(FilledCapsule(tint: .accentColor))
-                        .transition(.opacity)
-                }
-                if model.category == .all, model.query.isEmpty {
-                    let undo = model.canUndoTidy, name = undo ? L("撤销整理", "Undo tidy up") : L("整理：把后面的图标往前补满空位", "Tidy up: move later icons forward to fill the gaps")
-                    Button { undo ? model.undoTidy() : model.tidyUp() } label: {
-                        Image(systemName: undo ? "arrow.uturn.backward" : "square.grid.3x3.topleft.filled").font(.system(size: 15))
-                            .opacity(undo || model.canTidy ? 1 : 0.4).frame(width: 38, height: 38).contentShape(.circle)
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect(glass.interactive(), in: .circle)
-                    .disabled(!undo && !model.canTidy)
-                    .accessibilityLabel(name)
-                    .help(name)
-                }
-                Button { withAnimation(.spring(duration: 0.28, bounce: 0.1)) { model.showLook.toggle() } } label: { Image(systemName: "slider.horizontal.3").font(.system(size: 15)).frame(width: 38, height: 38).contentShape(.circle) }
-                    .buttonStyle(.plain)
-                    .glassEffect(glass.interactive(), in: .circle)
-                    .accessibilityLabel(L("背景与玻璃", "Background and glass"))
-                    .help(L("背景与玻璃", "Background and glass"))
-                Button { model.openSettings() } label: { Image(systemName: "gearshape").font(.system(size: 15)).frame(width: 38, height: 38).contentShape(.circle) }
-                    .buttonStyle(.plain)
-                    .glassEffect(glass.interactive(), in: .circle)
-                    .accessibilityLabel(L("设置", "Settings"))
-            }
-            .animation(.easeOut(duration: 0.2), value: model.editing)
-            .padding(.top, model.topInset + 22).padding(.trailing, 28)
-        }
         .onChange(of: model.focusToken, initial: true) {
             focused = false
             DispatchQueue.main.async { focused = true }
         }
         .onChange(of: model.query) { focused = true }
+    }
+
+    private var field: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium)).opacity(0.8)
+            TextField("", text: $model.query, prompt: Text(L("搜索 App、文件、网页或计算", "Search apps, files, web, or calculate")).foregroundStyle(.white.opacity(0.75)))
+                .accessibilityLabel(L("搜索", "Search"))
+                .textFieldStyle(.plain)
+                .font(.system(size: 16))
+                .focused($focused)
+            if !model.query.isEmpty {
+                Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill").opacity(0.7) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("清除", "Clear"))
+            }
+        }
+        .padding(.horizontal, 15)
+        .frame(width: Self.fieldWidth, height: 40)
+        .glassEffect(glass.interactive(), in: .capsule)
+    }
+
+    private var buttons: some View {
+        HStack(spacing: Self.gap) {
+            round("slider.horizontal.3", L("背景与玻璃", "Background and glass")) {
+                withAnimation(.spring(duration: 0.28, bounce: 0.1)) { model.showLook.toggle() }
+            }
+            round("gearshape", L("设置", "Settings")) { model.openSettings() }
+            // Last, so that the others stay put when it is not there.
+            if model.category == .all, model.query.isEmpty {
+                let undo = model.canUndoTidy
+                round(undo ? "arrow.uturn.backward" : "square.grid.3x3.topleft.filled",
+                      undo ? L("撤销整理", "Undo tidy up") : L("整理：把后面的图标往前补满空位", "Tidy up: move later icons forward to fill the gaps"),
+                      enabled: undo || model.canTidy) { undo ? model.undoTidy() : model.tidyUp() }
+            }
+            if model.editing {
+                Button { model.endEditing() } label: { Text(L("完成", "Done")).fontWeight(.semibold).frame(height: 26) }
+                    .buttonStyle(FilledCapsule(tint: .accentColor))
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: model.editing)
+    }
+
+    private func round(_ symbol: String, _ name: String, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 15)).opacity(enabled ? 1 : 0.4).frame(width: 40, height: 40).contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(glass.interactive(), in: .circle)
+        .disabled(!enabled)
+        .accessibilityLabel(name)
+        .help(name)
     }
 
     private var categories: some View {
@@ -147,7 +157,7 @@ struct Chrome: View {
                 Button { withAnimation(.spring(duration: 0.32, bounce: 0.2)) { model.category = c } } label: {
                     Text(c.title)
                         .font(.system(size: 13, weight: on ? .semibold : .regular))
-                        .padding(.horizontal, 13).frame(height: 26)
+                        .padding(.horizontal, 14).frame(height: 32)
                         .background { if on { Capsule().fill(.white.opacity(0.22)).matchedGeometryEffect(id: "on", in: ns) } }
                         .contentShape(.capsule)
                 }
@@ -158,21 +168,29 @@ struct Chrome: View {
         .padding(4)
         .glassEffect(glass, in: .capsule)
     }
+}
 
-    private var dots: some View {
+/// The current page's dot is a longer bar that follows the fingers during a swipe.
+private struct PageDots: View {
+    let model: Model
+    var body: some View {
         let n = model.pageCount
-        return HStack(spacing: 0) {
+        let at = min(max(CGFloat(model.page) - model.swipe / max(model.size.width, 1), 0), CGFloat(max(n - 1, 0)))
+        HStack(spacing: 0) {
             ForEach(0..<n, id: \.self) { i in
+                let near = max(0, 1 - abs(at - CGFloat(i)))
                 Button { model.go(to: i) } label: {
-                    Circle().fill(.white.opacity(i == model.page ? 1 : 0.4)).frame(width: 8, height: 8)
-                        .frame(width: 20, height: 24).contentShape(.rect)
+                    Capsule().fill(.white.opacity(0.45 + 0.55 * near))
+                        // A thin dark edge keeps the dots visible on a white background without glass around them.
+                        .background { Capsule().fill(.black.opacity(0.22)).padding(-1) }
+                        .frame(width: 7 + 15 * near, height: 7)
+                        .padding(.horizontal, 5).frame(height: 26).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("第 \(i + 1) 页", "Page \(i + 1)"))
+                .accessibilityAddTraits(i == model.page ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 6)
-        .glassEffect(glass, in: .capsule)
         .opacity(n > 1 ? 1 : 0)
     }
 }

@@ -185,9 +185,9 @@ final class Model {
     }
 
     var grid: GridMetrics {
-        let top = topInset + 74 + (settings.showCategories ? 48 : 0)
+        let top = topInset + 86
         let side = max(size.width * 0.07, 60)
-        return GridMetrics(rect: CGRect(x: side, y: top, width: max(size.width - side * 2, 10), height: max(size.height - top - 84, 10)),
+        return GridMetrics(rect: CGRect(x: side, y: top, width: max(size.width - side * 2, 10), height: max(size.height - top - 66, 10)),
                            cols: settings.cols, rows: settings.rows)
     }
 

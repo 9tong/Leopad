@@ -192,7 +192,7 @@ final class SelfTest {
         }
         // Leave gaps on the first page, then tidy up with the real button and undo.
         for _ in 0..<3 { let l = model.layout, item = l.pages[0][0]; model.setLayout(l.removing(item.id).inserting(item, page: l.pages.count - 1, index: .max)) }
-        let gaps = model.layout.pages, flat = gaps.joined().map(\.id), button = CGPoint(x: model.size.width - 28 - 38 * 2.5 - 24, y: model.topInset + 22 + 19)
+        let gaps = model.layout.pages, flat = gaps.joined().map(\.id), button = CGPoint(x: model.size.width / 2 + Chrome.lookButton + 2 * (40 + Chrome.gap), y: model.topInset + 22 + 20)
         await wait(0.4); shot("T1-gaps"); await click(button); await wait(0.3); shot("T2-tidy")
         check("tidy fills the pages in order", model.layout.pages.dropLast().allSatisfy { $0.count == model.layout.capacity } && model.layout.pages.joined().map(\.id) == flat && model.canUndoTidy)
         await click(button); check("tidy can be undone", model.layout.pages == gaps && model.canTidy && model.presented)

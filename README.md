@@ -37,7 +37,7 @@ The app is then at `build/Build/Products/Release/Leopad.app`. The project file i
 | Turn pages | Two-finger swipe, mouse drag or wheel, ⌘← ⌘→, Page Up / Page Down, ⌘1 to ⌘9, the page dots |
 | Select and open | Arrow keys, then Return; ⌘Return shows the app in Finder |
 | Search | Just start typing |
-| Organise | Drag to reorder, drag to the screen edge to change page, stack apps to make a folder, click a folder's title to rename it, tidy-up button (top right of the All tab) to fill gaps on earlier pages, with undo |
+| Organise | Drag to reorder, drag to the screen edge to change page, stack apps to make a folder, click a folder's title to rename it, tidy-up button (right of the search field on the All tab) to fill gaps on earlier pages, with undo |
 | Delete | Hold an icon, or hold ⌥, then click ✕ and confirm |
 | Change the look | The buttons at the top right |
 | Close | Esc, click an empty area, or spread two, four or five fingers |
